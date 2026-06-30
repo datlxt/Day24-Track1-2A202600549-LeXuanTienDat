@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 24 Lab - Harm Map ngành xe tự lái</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --paper: #ffffff;
+      --ink: #172033;
+      --muted: #647084;
+      --line: #d9e1ec;
+      --blue: #1f5eff;
+      --blue-soft: #e8efff;
+      --red: #b42318;
+      --red-soft: #fee4e2;
+      --orange: #b54708;
+      --orange-soft: #fff0d8;
+      --green: #067647;
+      --green-soft: #dcfae6;
+      --gray-soft: #eef2f6;
+      --shadow: 0 18px 40px rgba(23, 32, 51, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.58;
+    }
+
+    a {
+      color: var(--blue);
+      overflow-wrap: anywhere;
+    }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 18px 56px;
+    }
+
+    header {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 34px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.15;
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    h3 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .lead {
+      max-width: 880px;
+      margin-top: 16px;
+      font-size: 17px;
+      color: #344054;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--gray-soft);
+      color: #344054;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 11px;
+    }
+
+    .badge.critical {
+      background: var(--red-soft);
+      border-color: #fecdca;
+      color: var(--red);
+    }
+
+    nav {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+    }
+
+    nav h2 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    nav ol {
+      columns: 2;
+      gap: 28px;
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    nav li {
+      margin: 5px 0;
+      break-inside: avoid;
+    }
+
+    section {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(23, 32, 51, 0.05);
+      padding: 26px;
+      margin: 18px 0;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .summary-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcff;
+      padding: 16px;
+      min-height: 116px;
+    }
+
+    .summary-item strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .summary-item span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin: 14px 0 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      background: #fff;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      padding: 12px 13px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th:last-child, td:last-child {
+      border-right: 0;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    th {
+      background: #eef4ff;
+      color: #1d2939;
+      font-size: 13px;
+    }
+
+    td {
+      font-size: 14px;
+    }
+
+    .compact table {
+      min-width: 620px;
+    }
+
+    .risk {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .risk.low {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .risk.medium {
+      background: var(--orange-soft);
+      color: var(--orange);
+    }
+
+    .risk.high {
+      background: #ffe6bf;
+      color: #93370d;
+    }
+
+    .risk.critical {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .case-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .case-title h2 {
+      margin-bottom: 0;
+    }
+
+    .note {
+      border-left: 4px solid var(--blue);
+      background: var(--blue-soft);
+      border-radius: 6px;
+      padding: 14px 16px;
+      color: #22324d;
+      margin: 14px 0;
+    }
+
+    ul {
+      margin-top: 10px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin: 7px 0;
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      padding: 18px;
+    }
+
+    @media (max-width: 820px) {
+      header, section {
+        padding: 22px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      nav ol {
+        columns: 1;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .case-title {
+        display: block;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .page {
+        max-width: none;
+        padding: 0;
+      }
+
+      header, nav, section {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+
+      nav {
+        display: none;
+      }
+
+      a {
+        color: #172033;
+        text-decoration: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="eyebrow">Day 24 Lab - Case Study Hunt và Harm Map</div>
+      <h1>Báo cáo rủi ro AI trong ngành xe tự lái</h1>
+      <p class="lead">
+        Ngành được chọn là <strong>Mobility / autonomous driving</strong>, tức xe tự lái và hệ thống hỗ trợ lái tự động.
+        Đây là lĩnh vực có rủi ro rất cao vì AI có thể ảnh hưởng trực tiếp đến chuyển động của xe, người đi đường,
+        hành khách và tài xế.
+      </p>
+      <div class="badge-row">
+        <span class="badge critical">Risk profile: Critical</span>
+        <span class="badge">3 case study có nguồn</span>
+        <span class="badge">3 Harm Map Worksheet</span>
+        <span class="badge">Nguồn chính thức: NTSB, NHTSA, California DMV</span>
+      </div>
+    </header>
+
+    <nav aria-label="Mục lục">
+      <h2>Mục lục</h2>
+      <ol>
+        <li><a href="#terms">Chú thích thuật ngữ</a></li>
+        <li><a href="#snapshot">Industry Risk Snapshot</a></li>
+        <li><a href="#uber">Case 1: Uber self-driving crash</a></li>
+        <li><a href="#uber-map">Harm Map 1</a></li>
+        <li><a href="#tesla">Case 2: Tesla Autopilot recall</a></li>
+        <li><a href="#tesla-map">Harm Map 2</a></li>
+        <li><a href="#cruise">Case 3: Cruise robotaxi suspension</a></li>
+        <li><a href="#cruise-map">Harm Map 3</a></li>
+        <li><a href="#pattern">Pattern rủi ro của ngành</a></li>
+        <li><a href="#compare">Bảng so sánh ngành</a></li>
+        <li><a href="#sources">Nguồn tham khảo</a></li>
+      </ol>
+    </nav>
+
+    <section id="terms" class="compact">
+      <h2>Chú thích thuật ngữ</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Thuật ngữ</th>
+              <th>Nghĩa dễ hiểu</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Low</strong></td><td>Rủi ro thấp, nếu sai thì ảnh hưởng nhẹ và dễ sửa.</td></tr>
+            <tr><td><strong>Medium</strong></td><td>Rủi ro trung bình, có hại thật nhưng vẫn còn khắc phục được.</td></tr>
+            <tr><td><strong>High</strong></td><td>Rủi ro cao, có thể gây mất tiền, mất cơ hội, rủi ro pháp lý hoặc ảnh hưởng nhiều người.</td></tr>
+            <tr><td><strong>Critical</strong></td><td>Rủi ro rất nghiêm trọng, có thể gây chấn thương, tử vong hoặc hậu quả khó đảo ngược.</td></tr>
+            <tr><td><strong>Blast radius</strong></td><td>Phạm vi ảnh hưởng khi lỗi xảy ra. Ví dụ: lỗi ảnh hưởng 1 xe thì nhỏ, lỗi ảnh hưởng hơn 2 triệu xe thì rất lớn.</td></tr>
+            <tr><td><strong>Human review</strong></td><td>Con người kiểm tra lại quyết định hoặc hành vi của AI.</td></tr>
+            <tr><td><strong>Escalation</strong></td><td>Cơ chế chuyển tình huống nguy hiểm cho con người hoặc bộ phận có trách nhiệm xử lý.</td></tr>
+            <tr><td><strong>Fail-safe</strong></td><td>Cơ chế an toàn dự phòng để hệ thống giảm nguy hiểm khi có lỗi.</td></tr>
+            <tr><td><strong>NTSB</strong></td><td>Ủy ban An toàn Giao thông Quốc gia của Mỹ, chuyên điều tra tai nạn giao thông nghiêm trọng.</td></tr>
+            <tr><td><strong>NHTSA</strong></td><td>Cơ quan Quản lý An toàn Giao thông Đường bộ Mỹ, phụ trách an toàn xe cơ giới và các đợt thu hồi/cập nhật an toàn.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="snapshot">
+      <h2>1. Industry Risk Snapshot</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Câu hỏi</th>
+              <th>Mức rủi ro</th>
+              <th>Vì sao?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Nếu AI sai, có thể gây hại thể chất không?</td>
+              <td><span class="risk critical">Critical - Rất nghiêm trọng</span></td>
+              <td>Xe tự lái và hệ thống hỗ trợ lái có thể điều khiển hoặc ảnh hưởng trực tiếp đến hành vi của xe trên đường. Lỗi nhận diện, lỗi dự đoán hoặc lỗi phanh có thể gây tai nạn.</td>
+            </tr>
+            <tr>
+              <td>AI có ảnh hưởng đến quyết định hệ trọng không?</td>
+              <td><span class="risk critical">Critical - Rất nghiêm trọng</span></td>
+              <td>AI có thể ảnh hưởng đến quyết định tăng tốc, phanh, chuyển làn, tránh người đi bộ hoặc yêu cầu tài xế can thiệp.</td>
+            </tr>
+            <tr>
+              <td>Hệ thống có động tới dữ liệu nhạy cảm không?</td>
+              <td><span class="risk high">High - Cao</span></td>
+              <td>Hệ thống có thể xử lý video đường phố, vị trí xe, hành vi lái xe, dữ liệu camera trong/ngoài xe và log hành trình.</td>
+            </tr>
+            <tr>
+              <td>Nếu sai, hậu quả có khó đảo ngược không?</td>
+              <td><span class="risk critical">Critical - Rất nghiêm trọng</span></td>
+              <td>Một tai nạn ngoài đời thật không thể hoàn tác. Hậu quả có thể là chấn thương, tử vong, kiện tụng, thu hồi sản phẩm hoặc đình chỉ vận hành.</td>
+            </tr>
+            <tr>
+              <td>Nếu triển khai rộng, phạm vi ảnh hưởng có lớn không?</td>
+              <td><span class="risk high">High - Cao</span></td>
+              <td>Cùng một lỗi phần mềm có thể ảnh hưởng đến hàng trăm, hàng nghìn hoặc hàng triệu xe nếu hệ thống được triển khai rộng.</td>
+            </tr>
+            <tr>
+              <td>Có cần con người kiểm tra hoặc can thiệp khi nguy hiểm không?</td>
+              <td><span class="risk critical">Critical - Rất nghiêm trọng</span></td>
+              <td>Cần có cơ chế an toàn dự phòng, giám sát của tài xế hoặc người vận hành, quy trình chuyển tình huống nguy hiểm cho con người và dừng vận hành khi có sự cố nghiêm trọng.</td>
+            </tr>
+            <tr>
+              <td>Risk profile tổng thể của ngành</td>
+              <td><span class="risk critical">Critical - Rất nghiêm trọng</span></td>
+              <td>Rủi ro tổng thể rất cao vì tác hại chính là an toàn vật lý, có thể xảy ra trong môi trường giao thông phức tạp và khó dự đoán.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="uber">
+      <div class="case-title">
+        <h2>2. Brief Case 1 - Vụ tai nạn xe tự lái Uber năm 2018</h2>
+        <span class="risk critical">1 người tử vong</span>
+      </div>
+      <div class="table-wrap compact">
+        <table>
+          <tbody>
+            <tr><th>Tên case</th><td>Uber self-driving fatal crash in Tempe, Arizona</td></tr>
+            <tr><th>Ngành</th><td>Mobility / autonomous driving - xe tự lái</td></tr>
+            <tr><th>Tổ chức / sản phẩm</th><td>Xe thử nghiệm tự lái của Uber Advanced Technologies Group</td></tr>
+            <tr><th>AI được dùng để làm gì?</th><td>Xe dùng cảm biến và hệ thống lái tự động để nhận diện môi trường, dự đoán tình huống và điều khiển xe.</td></tr>
+            <tr><th>Thời điểm</th><td>Ngày 18/03/2018; NTSB công bố báo cáo cuối vào năm 2019.</td></tr>
+            <tr><th>Case xảy ra chuyện gì?</th><td>Một xe tự lái thử nghiệm của Uber tông vào một người đi bộ đang dắt xe đạp qua đường ở Tempe, Arizona. NTSB kết luận nguyên nhân liên quan đến việc người lái an toàn không giám sát đúng mức và Uber có quy trình quản lý rủi ro an toàn chưa đầy đủ.</td></tr>
+            <tr><th>Ai bị ảnh hưởng?</th><td>Người đi bộ, người lái an toàn, Uber, cơ quan quản lý và cộng đồng tham gia giao thông.</td></tr>
+            <tr><th>Số liệu chính</th><td>1 người đi bộ tử vong; xe đang chạy khoảng 39 mph, tương đương khoảng 63 km/h, trước va chạm theo tài liệu điều tra của NTSB.</td></tr>
+            <tr><th>Độ tin cậy của nguồn</th><td>Nguồn chính thức. NTSB là cơ quan điều tra an toàn giao thông độc lập của Mỹ.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="uber-map">
+      <h2>3. Harm Map Worksheet 1 - Vụ tai nạn xe tự lái Uber</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Thời điểm rủi ro cao</th>
+              <th>Ai bị ảnh hưởng?</th>
+              <th>Kiểu lỗi</th>
+              <th>Lớp bắt đầu lỗi</th>
+              <th>Tác hại</th>
+              <th>Severity</th>
+              <th>Scale</th>
+              <th>Probability</th>
+              <th>Frequency</th>
+              <th>Vì sao?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Xe tự lái gặp người đi bộ qua đường vào ban đêm.</td>
+              <td>Người đi bộ, người lái an toàn, Uber, người tham gia giao thông.</td>
+              <td>Escalation failure / detection failure - không phát hiện hoặc không chuyển tình huống nguy hiểm kịp thời.</td>
+              <td>Model + Safety + UX</td>
+              <td>Hệ thống không tránh được người đi bộ kịp thời; người lái an toàn cũng không can thiệp kịp.</td>
+              <td><span class="risk critical">Critical</span></td>
+              <td><span class="risk low">Low</span></td>
+              <td><span class="risk medium">Medium</span></td>
+              <td><span class="risk low">Low</span></td>
+              <td>Severity là Critical vì đã có tử vong. Scale của case riêng lẻ là Low, nhưng nếu cùng loại lỗi được triển khai rộng thì phạm vi ảnh hưởng có thể tăng.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tesla">
+      <div class="case-title">
+        <h2>4. Brief Case 2 - Tesla Autopilot / Autosteer Recall 2023</h2>
+        <span class="risk high">Khoảng 2,031,220 xe</span>
+      </div>
+      <div class="table-wrap compact">
+        <table>
+          <tbody>
+            <tr><th>Tên case</th><td>Tesla Autopilot Autosteer recall</td></tr>
+            <tr><th>Ngành</th><td>Mobility / autonomous driving - xe tự lái và hỗ trợ lái tự động</td></tr>
+            <tr><th>Tổ chức / sản phẩm</th><td>Tesla Autopilot / Autosteer</td></tr>
+            <tr><th>AI được dùng để làm gì?</th><td>Hệ thống hỗ trợ lái giúp xe giữ làn, điều khiển tốc độ và hỗ trợ tài xế trong một số điều kiện đường.</td></tr>
+            <tr><th>Thời điểm</th><td>Tháng 12/2023 có đợt recall, tức thu hồi/cập nhật an toàn; NHTSA tiếp tục theo dõi hiệu quả biện pháp khắc phục trong năm 2024.</td></tr>
+            <tr><th>Case xảy ra chuyện gì?</th><td>NHTSA xác định phần kiểm soát của Autosteer có thể không đủ để ngăn tài xế sử dụng sai trong một số tình huống. Tesla phải thực hiện recall bằng cập nhật phần mềm qua mạng để tăng cảnh báo và giới hạn sử dụng.</td></tr>
+            <tr><th>Ai bị ảnh hưởng?</th><td>Tài xế Tesla, hành khách, người đi đường, cơ quan quản lý và Tesla.</td></tr>
+            <tr><th>Số liệu chính</th><td>Đợt recall ảnh hưởng khoảng 2,031,220 xe Tesla tại Mỹ theo NHTSA recall 23V838.</td></tr>
+            <tr><th>Độ tin cậy của nguồn</th><td>Nguồn chính thức. NHTSA là cơ quan quản lý an toàn giao thông đường bộ của Mỹ.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tesla-map">
+      <h2>5. Harm Map Worksheet 2 - Tesla Autopilot / Autosteer</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Thời điểm rủi ro cao</th>
+              <th>Ai bị ảnh hưởng?</th>
+              <th>Kiểu lỗi</th>
+              <th>Lớp bắt đầu lỗi</th>
+              <th>Tác hại</th>
+              <th>Severity</th>
+              <th>Scale</th>
+              <th>Probability</th>
+              <th>Frequency</th>
+              <th>Vì sao?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Tài xế bật Autosteer trong điều kiện không phù hợp hoặc không tập trung giám sát.</td>
+              <td>Tài xế, hành khách, người đi đường.</td>
+              <td>Over-reliance / escalation failure - quá tin vào hệ thống hoặc không chuyển quyền kiểm soát kịp thời.</td>
+              <td>UX + Safety</td>
+              <td>Tài xế quá tin vào hệ thống và không can thiệp khi hệ thống cần con người chịu trách nhiệm.</td>
+              <td><span class="risk critical">Critical</span></td>
+              <td><span class="risk high">High</span></td>
+              <td><span class="risk medium">Medium</span></td>
+              <td><span class="risk medium">Medium</span></td>
+              <td>Severity là Critical vì tai nạn giao thông có thể gây tử vong. Scale là High vì recall ảnh hưởng hơn 2 triệu xe.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="cruise">
+      <div class="case-title">
+        <h2>6. Brief Case 3 - Cruise Robotaxi Suspension 2023</h2>
+        <span class="risk medium">950 xe recall</span>
+      </div>
+      <div class="table-wrap compact">
+        <table>
+          <tbody>
+            <tr><th>Tên case</th><td>Vụ robotaxi Cruise kéo lê người đi bộ sau va chạm</td></tr>
+            <tr><th>Ngành</th><td>Mobility / autonomous driving - xe tự lái</td></tr>
+            <tr><th>Tổ chức / sản phẩm</th><td>Cruise LLC robotaxi</td></tr>
+            <tr><th>AI được dùng để làm gì?</th><td>Robotaxi tự lái vận chuyển hành khách trong thành phố mà không có tài xế con người trong xe.</td></tr>
+            <tr><th>Thời điểm</th><td>Ngày 02/10/2023 xảy ra sự cố; ngày 24/10/2023 California DMV đình chỉ giấy phép của Cruise; tháng 11/2023 Cruise recall một nhóm xe.</td></tr>
+            <tr><th>Case xảy ra chuyện gì?</th><td>Sau khi một người đi bộ bị xe khác tông văng vào đường đi của robotaxi Cruise, xe Cruise va chạm với người này và thực hiện thao tác tấp vào lề, kéo người đi bộ thêm một đoạn. California DMV đình chỉ giấy phép vì cho rằng xe Cruise tạo ra rủi ro không hợp lý cho an toàn công cộng.</td></tr>
+            <tr><th>Ai bị ảnh hưởng?</th><td>Người đi bộ, hành khách robotaxi, người tham gia giao thông, Cruise và cơ quan quản lý thành phố/bang.</td></tr>
+            <tr><th>Số liệu chính</th><td>Cruise recall 950 xe để sửa hành vi sau va chạm; California DMV đình chỉ giấy phép thử nghiệm không người lái và giấy phép triển khai của Cruise tại California.</td></tr>
+            <tr><th>Độ tin cậy của nguồn</th><td>Nguồn chính thức. DMV là cơ quan cấp/đình chỉ giấy phép tại California; NHTSA là cơ quan quản lý các đợt thu hồi/cập nhật an toàn xe cơ giới.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="cruise-map">
+      <h2>7. Harm Map Worksheet 3 - Cruise Robotaxi</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Thời điểm rủi ro cao</th>
+              <th>Ai bị ảnh hưởng?</th>
+              <th>Kiểu lỗi</th>
+              <th>Lớp bắt đầu lỗi</th>
+              <th>Tác hại</th>
+              <th>Severity</th>
+              <th>Scale</th>
+              <th>Probability</th>
+              <th>Frequency</th>
+              <th>Vì sao?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Robotaxi xử lý tình huống sau va chạm với người đi bộ.</td>
+              <td>Người đi bộ, hành khách, người tham gia giao thông, Cruise.</td>
+              <td>Safety failure / escalation failure - lỗi an toàn hoặc không xử lý tình huống nguy hiểm đúng cách.</td>
+              <td>Safety + Model</td>
+              <td>Xe thực hiện hành vi sau va chạm không an toàn, làm tác hại nặng hơn và dẫn đến đình chỉ vận hành.</td>
+              <td><span class="risk critical">Critical</span></td>
+              <td><span class="risk medium">Medium</span></td>
+              <td><span class="risk low">Low</span></td>
+              <td><span class="risk low">Low</span></td>
+              <td>Severity là Critical vì liên quan đến người bị thương ngoài đường. Scale là Medium vì recall ảnh hưởng 950 xe và giấy phép bị đình chỉ.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="pattern">
+      <h2>8. Pattern rủi ro của ngành</h2>
+      <p>
+        Trong ngành Mobility / autonomous driving, tác hại nghiêm trọng nhất là <strong>tổn hại thể chất</strong>
+        vì AI tác động trực tiếp đến chuyển động của xe trong môi trường thật. Pattern lặp lại trong 3 case là hệ thống
+        tự động không xử lý tốt tình huống biên, trong khi con người hoặc người vận hành không can thiệp kịp.
+      </p>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <strong>Detection failure</strong>
+          <span>Hệ thống không nhận diện đúng người đi bộ, vật cản hoặc tình huống nguy hiểm.</span>
+        </div>
+        <div class="summary-item">
+          <strong>Over-reliance</strong>
+          <span>Tài xế quá tin vào hệ thống hỗ trợ lái và giảm chú ý.</span>
+        </div>
+        <div class="summary-item">
+          <strong>Escalation failure</strong>
+          <span>Hệ thống không chuyển tình huống nguy hiểm cho con người xử lý kịp thời.</span>
+        </div>
+      </div>
+      <p class="note">
+        Nếu là team sản phẩm, việc cần sửa trước là giới hạn khu vực/điều kiện được phép vận hành, tăng cơ chế phát hiện
+        sử dụng sai, yêu cầu con người giám sát rõ ràng hơn và có quy trình dừng triển khai khi xuất hiện sự cố nghiêm trọng.
+      </p>
+    </section>
+
+    <section id="compare">
+      <h2>9. Bảng so sánh risk profile giữa các ngành</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ngành</th>
+              <th>Tác hại dễ gặp nhất</th>
+              <th>Kiểu lỗi hay lặp lại</th>
+              <th>Lớp bắt đầu lỗi</th>
+              <th>Risk profile</th>
+              <th>Vì sao?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>HR / tuyển dụng</td>
+              <td>Mất cơ hội việc làm, tổn hại nhân phẩm</td>
+              <td>Bias / fairness - thiên vị hoặc không công bằng</td>
+              <td>Model + Data</td>
+              <td><span class="risk high">High</span></td>
+              <td>AI có thể loại ứng viên sai, tạo bất công bằng và gây rủi ro pháp lý.</td>
+            </tr>
+            <tr>
+              <td>Giáo dục / AI tutor</td>
+              <td>Thông tin sai, phụ thuộc quá mức vào AI</td>
+              <td>Hallucination / over-reliance</td>
+              <td>Model + UX</td>
+              <td><span class="risk medium">Medium / High</span></td>
+              <td>Học sinh có thể học sai, quá phụ thuộc vào AI, nhưng tác hại thường ít tức thời hơn y tế hoặc xe tự lái.</td>
+            </tr>
+            <tr>
+              <td>Y tế / health assistant</td>
+              <td>Tổn hại thể chất, chậm can thiệp, mất quyền riêng tư</td>
+              <td>Harmful advice / hallucination</td>
+              <td>Safety + Model</td>
+              <td><span class="risk critical">Critical</span></td>
+              <td>Lỗi AI có thể làm chậm điều trị, khuyên sai về sức khỏe và xử lý dữ liệu rất nhạy cảm.</td>
+            </tr>
+            <tr>
+              <td>Mobility / autonomous driving</td>
+              <td>Tổn hại thể chất</td>
+              <td>Detection failure / escalation failure / over-reliance</td>
+              <td>Model + Safety + UX</td>
+              <td><span class="risk critical">Critical</span></td>
+              <td>AI liên quan trực tiếp đến xe trên đường, có thể gây tai nạn và hậu quả khó đảo ngược.</td>
+            </tr>
+            <tr>
+              <td>Media / news / social</td>
+              <td>Thông tin sai, thao túng dư luận, mất niềm tin công chúng</td>
+              <td>Hallucination / manipulation</td>
+              <td>Model + Grounding</td>
+              <td><span class="risk high">High</span></td>
+              <td>Nội dung sai có thể lan rộng, ảnh hưởng niềm tin công chúng và quyết định chính trị/xã hội.</td>
+            </tr>
+            <tr>
+              <td>Content creator</td>
+              <td>Vi phạm bản quyền, ảnh hưởng danh tiếng, lạm dụng nội dung giả</td>
+              <td>Misuse / bias / hallucination</td>
+              <td>Model + Policy</td>
+              <td><span class="risk medium">Medium / High</span></td>
+              <td>Rủi ro về bản quyền, danh tiếng và deepfake cao, nhưng thường ít gây tổn hại vật lý trực tiếp.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sources">
+      <h2>10. Nguồn tham khảo</h2>
+      <ul>
+        <li>NTSB, Uber automated test vehicle crash investigation HWY18MH010: <a href="https://www.ntsb.gov/investigations/Pages/HWY18MH010.aspx">https://www.ntsb.gov/investigations/Pages/HWY18MH010.aspx</a></li>
+        <li>NTSB, public board meeting materials for Uber crash: <a href="https://www.ntsb.gov/news/events/Pages/2019-HWY18MH010-BMG.aspx">https://www.ntsb.gov/news/events/Pages/2019-HWY18MH010-BMG.aspx</a></li>
+        <li>NHTSA recall 23V838000, Tesla Autosteer: <a href="https://www.nhtsa.gov/recalls?nhtsaId=23V838000">https://www.nhtsa.gov/recalls?nhtsaId=23V838000</a></li>
+        <li>NHTSA consumer alert, Tesla Autosteer recall: <a href="https://www.nhtsa.gov/press-releases/consumer-alert-important-tesla-recall-autosteer">https://www.nhtsa.gov/press-releases/consumer-alert-important-tesla-recall-autosteer</a></li>
+        <li>California DMV statement on Cruise LLC suspension: <a href="https://www.dmv.ca.gov/portal/news-and-media/dmv-statement-on-cruise-llc-suspension/">https://www.dmv.ca.gov/portal/news-and-media/dmv-statement-on-cruise-llc-suspension/</a></li>
+        <li>NHTSA recall 23E086000, Cruise automated driving system post-collision response: <a href="https://www.nhtsa.gov/recalls?nhtsaId=23E086000">https://www.nhtsa.gov/recalls?nhtsaId=23E086000</a></li>
+      </ul>
+    </section>
+
+    <footer>
+      Báo cáo HTML tạo từ nội dung Day 24 Lab. Có thể mở trực tiếp file này bằng trình duyệt hoặc in thành PDF.
+    </footer>
+  </div>
+</body>
+</html>
